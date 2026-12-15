@@ -82,7 +82,16 @@ h2{font-size:clamp(1.6rem,3.6vw,2.2rem);font-weight:800;line-height:1.2;letter-s
 .stats>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .stats b{display:block;font-size:1.6rem;font-weight:800;color:var(--acc)}
 .stats span{color:var(--mut);font-size:.92rem}
-#datenschutz .wrap>div{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+#datenschutz .doc{margin-top:40px;background:var(--surf);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,5vw,52px)}
+.doc h3{color:var(--text);font-size:1.15rem;margin:34px 0 10px;display:flex;align-items:center;gap:12px}
+.doc h3:first-of-type{margin-top:22px}
+.doc h3 span{width:28px;height:28px;border-radius:9px;background:rgba(255,152,0,.15);color:var(--acc);font-size:.8rem;display:grid;place-items:center;flex:none}
+.doc p,.doc li{color:var(--mut);font-size:.97rem}
+.doc ul{list-style:none;display:grid;gap:12px;margin-top:6px}
+.doc li{padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.doc strong{color:var(--text)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.meta span{font-size:.82rem;color:var(--mut);padding:5px 12px;border:1px solid var(--line);border-radius:99px}
 /* privacy / legal */
 .legal{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:28px}
 .legal h2{font-size:1.5rem}
