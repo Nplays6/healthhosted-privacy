@@ -183,7 +183,7 @@ function setLang(l){
   document.documentElement.lang=l;
   document.querySelectorAll('.theme button').forEach(b=>{const v=T[l][b.dataset.a];if(v)b.setAttribute('aria-label',v)});
   setShots();
-  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  document.querySelectorAll('button[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
   try{localStorage.setItem('hh-lang',l)}catch(e){}
 }
 function setShots(){
@@ -210,7 +210,7 @@ function setTheme(t){
   setShots();
 }
 document.querySelectorAll('.theme button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
-document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+document.querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 let l0=null;try{l0=localStorage.getItem('hh-lang')}catch(e){}
 l0=l0||(navigator.language||'de').slice(0,2);
 setLang(T[l0]?l0:'de');
