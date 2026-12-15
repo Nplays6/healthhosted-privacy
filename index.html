@@ -5,143 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Healthhosted – Deine Gesundheit. 100 % lokal.</title>
 <meta name="description" content="Healthhosted: Gesundheits-, Ernährungs- und Zyklus-Tracking ohne Cloud, ohne Konto, ohne Tracker. Alle Daten bleiben auf deinem Smartphone.">
-<meta name="theme-color" content="#0b1220">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2310B981'/%3E%3Cpath d='M16 25s-8-5-8-11a4.5 4.5 0 0 1 8-2.6A4.5 4.5 0 0 1 24 14c0 6-8 11-8 11z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#111318">
+<link rel="icon" href="img/hosty_idle.png" type="image/png">
 <style>
 :root{
-  --bg:#0b1220;--bg2:#0f172a;--card:#111c33;--line:#1e2b47;
-  --text:#e2e8f0;--mut:#94a3b8;--dim:#64748b;
-  --em:#10b981;--sky:#38bdf8;--amber:#f59e0b;--rose:#ef4444;
+  --bg:#111318;--surf:#1E2024;--card:#16202E;--card2:#1E293B;--line:#334155;--outline:#475569;
+  --text:#F8FAFC;--mut:#B0B8C1;--dim:#94A3B8;
+  --acc:#FF9800;--acc-l:#FFB04C;--on-acc:#121212;
+  --heart:#FF5252;--steps:#00C853;--cal:#FF9100;--dist:#00B0FF;--sleep:#7C4DFF;--weight:#00BFA5;
   --r:20px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-a{color:var(--em);text-decoration:none}
-.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
-/* glow background */
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:
- radial-gradient(60% 50% at 15% 0%,rgba(16,185,129,.18),transparent 70%),
- radial-gradient(50% 45% at 90% 10%,rgba(56,189,248,.14),transparent 70%),
- radial-gradient(40% 40% at 50% 100%,rgba(245,158,11,.07),transparent 70%)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 /* nav */
-nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,18,32,.7);border-bottom:1px solid rgba(30,43,71,.6)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;color:#fff}
-.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--em),#059669);display:grid;place-items:center;box-shadow:0 4px 18px rgba(16,185,129,.4)}
-.logo svg{width:18px;height:18px;fill:#fff}
-nav ul{display:flex;gap:26px;list-style:none;font-size:.92rem;align-items:center}
-.lang{display:flex;gap:2px;border:1px solid var(--line);border-radius:99px;padding:3px}
-.lang button{background:none;border:0;color:var(--mut);font:600 .75rem/1 inherit;padding:5px 10px;border-radius:99px;cursor:pointer}
-.lang button.on{background:var(--em);color:#04130d}
-nav ul a{color:var(--mut);transition:.2s}nav ul a:hover{color:#fff}
+nav{position:sticky;top:0;z-index:20;background:var(--surf);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;color:#fff;letter-spacing:-.01em}
+.brand img{width:34px;height:34px;object-fit:contain}
+nav ul{display:flex;gap:22px;list-style:none;font-size:.92rem;align-items:center}
+nav ul a{color:var(--mut)}nav ul a:hover{color:#fff}
+.lang{display:flex;gap:2px;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--card)}
+.lang button{background:none;border:0;color:var(--mut);font:700 .75rem/1 system-ui,sans-serif;padding:6px 10px;border-radius:99px;cursor:pointer}
+.lang button.on{background:var(--acc);color:var(--on-acc)}
 @media(max-width:640px){nav ul li:not(.lang){display:none}}
 /* hero */
-.hero{padding:96px 0 70px;text-align:center}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid var(--line);border-radius:99px;background:rgba(17,28,51,.7);font-size:.82rem;color:var(--mut)}
-.pill b{width:8px;height:8px;border-radius:50%;background:var(--em);box-shadow:0 0 0 4px rgba(16,185,129,.2);animation:pulse 2s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
-h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.08;font-weight:800;letter-spacing:-.03em;margin:26px 0 20px;color:#fff}
-.grad{background:linear-gradient(90deg,var(--em),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{max-width:620px;margin:0 auto;color:var(--mut);font-size:1.15rem}
-.cta{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap}
-.btn{padding:14px 26px;border-radius:14px;font-weight:600;font-size:.98rem;transition:.2s;display:inline-block}
-.btn.p{background:linear-gradient(135deg,var(--em),#059669);color:#04130d;box-shadow:0 8px 28px rgba(16,185,129,.35)}
-.btn.p:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(16,185,129,.5)}
-.btn.s{border:1px solid var(--line);color:var(--text);background:rgba(17,28,51,.6)}
-.btn.s:hover{border-color:var(--em);color:#fff}
-/* phone mock */
-.phone{margin:64px auto 0;width:min(290px,80vw);aspect-ratio:9/18.5;border-radius:42px;padding:10px;background:linear-gradient(160deg,#243452,#0e1730);box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px #2a3a5e,0 0 80px rgba(16,185,129,.18)}
-.screen{height:100%;border-radius:33px;background:var(--bg2);padding:26px 18px;overflow:hidden;display:flex;flex-direction:column;gap:14px;text-align:left}
-.screen small{color:var(--dim);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase}
-.screen h4{font-size:1.15rem;color:#fff;margin-top:-8px}
-.shots{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin-top:46px}
-.shots .phone{margin:0}
-.phone.sm{width:min(250px,78vw);aspect-ratio:9/17}
-.screen.shot{padding:0;gap:0}
-.screen.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:33px}
-.ring{width:130px;height:130px;margin:6px auto;border-radius:50%;background:conic-gradient(var(--em) 0 72%,var(--line) 0);display:grid;place-items:center;position:relative}
-.ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--bg2)}
-.ring span{position:relative;font-weight:800;font-size:1.5rem;color:#fff;text-align:center;line-height:1.1}
-.ring em{display:block;font-style:normal;font-size:.6rem;color:var(--mut);font-weight:500}
-.row{display:flex;gap:10px}
-.mini{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.mini b{display:block;font-size:1rem;color:#fff}.mini small{font-size:.58rem}
-.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:9px}
+.hero{padding:34px 0 0;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:.8rem;color:var(--mut)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.hosty-hero{width:112px;height:112px;object-fit:contain;display:block;margin:18px auto 0}
+h1{font-size:clamp(2rem,5.2vw,3.4rem);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin-top:14px}
+.grad{color:var(--acc)}
+.lead{color:var(--mut);max-width:620px;margin:16px auto 0;font-size:1.02rem}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:99px;font-weight:700;font-size:.98rem;min-width:200px}
+.btn.p{background:var(--acc);color:var(--on-acc)}
+.btn.p:hover{background:var(--acc-l)}
+.btn.s{border:1px solid var(--outline);color:var(--text)}
+.btn.s:hover{border-color:var(--acc);color:#fff}
+/* phone */
+.phone{margin:44px auto 0;width:min(280px,78vw);aspect-ratio:540/1200;border-radius:36px;padding:8px;background:var(--surf);border:1px solid var(--line)}
+.phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:29px}
+.phone.sm{width:min(240px,76vw);margin:0}
 /* sections */
-section{padding:84px 0}
-.eyebrow{color:var(--em);font-weight:600;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase}
-h2{font-size:clamp(1.8rem,4.5vw,2.7rem);letter-spacing:-.02em;line-height:1.15;color:#fff;margin:12px 0 14px}
-.sub{color:var(--mut);max-width:560px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:44px}
-.card{background:linear-gradient(180deg,rgba(17,28,51,.9),rgba(15,23,42,.9));border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:.25s}
-.card:hover{transform:translateY(-4px);border-color:rgba(16,185,129,.5);box-shadow:0 18px 40px rgba(0,0,0,.35)}
-.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.35rem;margin-bottom:18px}
-.card h3{color:#fff;font-size:1.1rem;margin-bottom:8px}
+section{padding:72px 0}
+.eyebrow{display:inline-block;color:var(--acc);font-weight:700;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+h2{font-size:clamp(1.6rem,3.6vw,2.2rem);font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-top:8px}
+.sub{color:var(--mut);margin-top:10px;max-width:640px}
+.head{display:flex;gap:18px;align-items:center}
+.head img{width:72px;height:72px;object-fit:contain;flex:none}
+/* feature cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.chip{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;background:var(--c-bg)}
+.chip i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.card h3{font-size:1.05rem;font-weight:700;margin-bottom:6px}
 .card p{color:var(--mut);font-size:.94rem}
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.stats div{background:var(--bg2);padding:30px 20px;text-align:center}
-.stats b{display:block;font-size:2.3rem;font-weight:800;color:#fff;letter-spacing:-.02em}
-.stats span{color:var(--mut);font-size:.88rem}
-/* privacy */
-#datenschutz .doc{margin-top:40px;background:rgba(17,28,51,.7);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,5vw,52px)}
-.doc h3{color:#fff;font-size:1.15rem;margin:34px 0 10px;display:flex;align-items:center;gap:12px}
-.doc h3:first-of-type{margin-top:22px}
-.doc h3 span{width:28px;height:28px;border-radius:9px;background:rgba(16,185,129,.15);color:var(--em);font-size:.8rem;display:grid;place-items:center;flex:none}
-.doc p,.doc li{color:#b4c0d3;font-size:.97rem}
-.doc ul{list-style:none;display:grid;gap:12px;margin-top:6px}
-.doc li{padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(11,18,32,.5)}
-.doc strong{color:#fff}
-.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-.meta span{font-size:.82rem;color:var(--mut);padding:5px 12px;border:1px solid var(--line);border-radius:99px}
-footer{border-top:1px solid var(--line);padding:36px 0;color:var(--dim);font-size:.88rem}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.reveal{opacity:0;transform:translateY(24px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+/* preview */
+.shots{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stats>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.stats b{display:block;font-size:1.6rem;font-weight:800;color:var(--acc)}
+.stats span{color:var(--mut);font-size:.92rem}
+#datenschutz .wrap>div{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+/* privacy / legal */
+.legal{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.legal h2{font-size:1.5rem}
+.legal h3{font-size:1.05rem;margin:22px 0 6px;color:var(--acc)}
+.legal p,.legal li{color:var(--mut);font-size:.95rem}
+.legal ul{padding-left:18px;margin-top:6px}
+.legal a{color:var(--acc)}
+footer{padding:28px 0 40px;text-align:center;color:var(--dim);font-size:.85rem;border-top:1px solid var(--line)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
 .reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.pill b{animation:none}html{scroll-behavior:auto}}
+@media(max-width:640px){section{padding:56px 0}.hosty-hero{width:92px;height:92px}}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
-  <a class="logo" href="#"><i><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.6A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg></i>Healthhosted</a>
+  <div class="brand"><img src="img/hosty_idle.png" alt="">Healthhosted</div>
   <ul><li><a href="#features" data-k="n1">Funktionen</a></li><li><a href="#screens" data-k="n2">Vorschau</a></li><li><a href="#datenschutz" data-k="n3">Datenschutz</a></li><li class="lang"><button data-l="de">DE</button><button data-l="en">EN</button><button data-l="es">ES</button></li></ul>
 </div></nav>
 
 <header class="hero"><div class="wrap">
-  <span class="pill"><b></b><span data-k="pill">Offline-First · Keine Cloud · Keine Tracker</span></span>
-  <h1><span data-k="h1a">Deine Gesundheit.<br><span class="grad">100 % lokal.</span></span></h1>
+  <span class="pill"><i></i><span data-k="pill">Offline-First · Keine Cloud · Keine Tracker</span></span>
+  <img class="hosty-hero" src="img/hosty_idle.png" alt="Hosty, das Maskottchen">
+  <h1 data-k="h1a">Deine Gesundheit.<br><span class="grad">100 % lokal.</span></h1>
   <p class="lead" data-k="lead">Ernährung, Aktivität, Schlaf, Zyklus und KI-Coaching in einer App – ohne Konto, ohne Abo, ohne dass deine Daten dein Smartphone verlassen.</p>
-  <div class="cta"><a class="btn p" href="https://play.google.com/store/apps/details?id=com.healthhosted.mobile" target="_blank" rel="noopener"><span data-k="play">Bei Google Play</span></a><a class="btn s" href="#features" data-k="b2">Funktionen entdecken</a><a class="btn s" href="#datenschutz" data-k="b3">Datenschutzerklärung</a></div>
-  <div class="phone"><div class="screen shot">
-    <img src="img/male_Today.png" width="1080" height="2400" alt="Healthhosted: Heute-Ansicht mit Testprofil" loading="eager">
-  </div></div>
+  <div class="cta"><a class="btn p" href="https://play.google.com/store/apps/details?id=com.healthhosted.mobile" target="_blank" rel="noopener"><span data-k="play">Bei Google Play</span></a><a class="btn s" href="#features" data-k="b2">Funktionen entdecken</a></div>
+  <div class="phone"><img src="img/shots/today.png" width="540" height="1200" alt="Healthhosted: Heute-Ansicht mit Testprofil"></div>
 </div></header>
 
 <section id="features"><div class="wrap">
-  <div class="reveal"><span class="eyebrow" data-k="f0">Funktionen</span><h2 data-k="f1">Alles, was du brauchst.<br>Nichts, was du nicht willst.</h2><p class="sub" data-k="f2">Ein vollständiges Gesundheits-Dashboard, das komplett auf deinem Gerät läuft.</p></div>
+  <div class="reveal head"><img src="img/hosty_workout.png" alt=""><div><span class="eyebrow" data-k="f0">Funktionen</span><h2 data-k="f1">Alles, was du brauchst.<br>Nichts, was du nicht willst.</h2><p class="sub" data-k="f2">Ein vollständiges Gesundheits-Dashboard, das komplett auf deinem Gerät läuft.</p></div></div>
   <div class="grid">
-    <div class="card reveal"><div class="ico" style="background:rgba(16,185,129,.15)">🥗</div><h3 data-k="c0h">Ernährungstagebuch</h3><p data-k="c0t">Barcode- und Nährwerttabellen-Scan per Kamera – vollständig lokal erkannt.</p></div>
-    <div class="card reveal"><div class="ico" style="background:rgba(56,189,248,.15)">⚖️</div><h3 data-k="c1h">Smarte Waagen</h3><p data-k="c1t">Bluetooth-LE-Anbindung kompatibler Waagen für Gewicht und Körperfett.</p></div>
-    <div class="card reveal"><div class="ico" style="background:rgba(245,158,11,.15)">❤️</div><h3 data-k="c2h">Health Connect</h3><p data-k="c2t">Optional Aktivität, Schlaf und Vitalwerte über die Android-Schnittstelle abgleichen.</p></div>
-    <div class="card reveal"><div class="ico" style="background:rgba(239,68,68,.15)">🌙</div><h3 data-k="c3h">Zyklus-Tracking</h3><p data-k="c3t">Privat und lokal gespeichert – niemand außer dir sieht diese Daten.</p></div>
-    <div class="card reveal"><div class="ico" style="background:rgba(16,185,129,.15)">🧠</div><h3 data-k="c4h">KI-Coaching</h3><p data-k="c4t">Auswertungen direkt auf dem Gerät. Externe API nur, wenn du sie selbst einrichtest.</p></div>
-    <div class="card reveal"><div class="ico" style="background:rgba(56,189,248,.15)">🌍</div><h3 data-k="c5h">Drei Sprachen</h3><p data-k="c5t">Deutsch, Englisch und Spanisch – durchgängig in der ganzen App.</p></div>
+    <div class="card reveal"><div class="chip" style="--c:#FF9100;--c-bg:rgba(255,145,0,.14)"><i></i></div><h3 data-k="c0h">Ernährungstagebuch</h3><p data-k="c0t">Barcode- und Nährwerttabellen-Scan per Kamera – vollständig lokal erkannt.</p></div>
+    <div class="card reveal"><div class="chip" style="--c:#00BFA5;--c-bg:rgba(0,191,165,.14)"><i></i></div><h3 data-k="c1h">Smarte Waagen</h3><p data-k="c1t">Bluetooth-LE-Anbindung kompatibler Waagen für Gewicht und Körperfett.</p></div>
+    <div class="card reveal"><div class="chip" style="--c:#00B0FF;--c-bg:rgba(0,176,255,.14)"><i></i></div><h3 data-k="c2h">Health Connect</h3><p data-k="c2t">Optional Aktivität, Schlaf und Vitalwerte über die Android-Schnittstelle abgleichen.</p></div>
+    <div class="card reveal"><div class="chip" style="--c:#FF5252;--c-bg:rgba(255,82,82,.14)"><i></i></div><h3 data-k="c3h">Zyklus-Tracking</h3><p data-k="c3t">Privat und lokal gespeichert – niemand außer dir sieht diese Daten.</p></div>
+    <div class="card reveal"><div class="chip" style="--c:#7C4DFF;--c-bg:rgba(124,77,255,.14)"><i></i></div><h3 data-k="c4h">KI-Coaching</h3><p data-k="c4t">Auswertungen direkt auf dem Gerät. Externe API nur, wenn du sie selbst einrichtest.</p></div>
+    <div class="card reveal"><div class="chip" style="--c:#00C853;--c-bg:rgba(0,200,83,.14)"><i></i></div><h3 data-k="c5h">Drei Sprachen</h3><p data-k="c5t">Deutsch, Englisch und Spanisch – durchgängig in der ganzen App.</p></div>
   </div>
 </div></section>
 
-<section id="screens"><div class="wrap">
-  <div class="reveal"><span class="eyebrow" data-k="v0">Vorschau</span><h2 data-k="v1">So fühlt sich Healthhosted an.</h2><p class="sub" data-k="v2">Echte Screenshots der App mit einem Testprofil (Bildschirme auf Englisch).</p></div>
+<section id="screens" style="padding-top:0"><div class="wrap">
+  <div class="reveal head"><img src="img/hosty_eating.png" alt=""><div><span class="eyebrow" data-k="v0">Vorschau</span><h2 data-k="v1">So fühlt sich Healthhosted an.</h2><p class="sub" data-k="v2">Echte Screenshots der App mit einem Testprofil (Bildschirme auf Englisch).</p></div></div>
   <div class="shots reveal">
-    <div class="phone sm"><div class="screen shot">
-      <img src="img/male_Fitness.png" width="1080" height="2400" alt="Healthhosted: Fitness-Ansicht mit Testprofil" loading="lazy">
-    </div></div>
-    <div class="phone sm"><div class="screen shot">
-      <img src="img/male_Sleep.png" width="1080" height="2400" alt="Healthhosted: Schlaf-Ansicht mit Testprofil" loading="lazy">
-    </div></div>
-    <div class="phone sm"><div class="screen shot">
-      <img src="img/male_Health.png" width="1080" height="2400" alt="Healthhosted: Gesundheits-Ansicht mit Testprofil" loading="lazy">
-    </div></div>
+    <div class="phone sm"><img src="img/shots/fitness.png" width="540" height="1200" alt="Healthhosted: Fitness-Ansicht mit Testprofil" loading="lazy"></div>
+    <div class="phone sm"><img src="img/shots/sleep.png" width="540" height="1200" alt="Healthhosted: Schlaf-Ansicht mit Testprofil" loading="lazy"></div>
+    <div class="phone sm"><img src="img/shots/health.png" width="540" height="1200" alt="Healthhosted: Gesundheits-Ansicht mit Testprofil" loading="lazy"></div>
   </div>
 </div></section>
 
