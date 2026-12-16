@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Healthhosted – Prototyp zum Ausprobieren</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--card2:#20242d;--line:#2c313c;--text:#f2f4f8;--mut:#9aa3b2;--acc:#ff9800;--ok:#2bb673;--warn:#e5484d}
+[data-theme=light]{--bg:#f5f6f8;--card:#fff;--card2:#eef1f5;--line:#d9dee7;--text:#15181f;--mut:#5b6472;--acc:#e08600}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header b{font-size:1.05rem}
+.badge{font-size:.72rem;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:2px 8px;text-transform:uppercase;letter-spacing:.05em}
+.sp{flex:1}
+select,button,input{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+button{cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+button.on{border-color:var(--acc);color:var(--acc)}
+.notice{margin:12px 14px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:.9rem}
+nav{display:flex;gap:6px;padding:12px 14px 0;overflow-x:auto}
+nav button{white-space:nowrap}
+main{padding:14px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h2{font-size:1rem;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card2);border-radius:14px;padding:12px}
+.tile small{color:var(--mut);display:block}
+.tile strong{font-size:1.35rem}
+.ring{width:150px;height:150px;border-radius:50%;margin:0 auto;display:grid;place-items:center;position:relative}
+.ring div{width:112px;height:112px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.ring b{font-size:1.6rem}
+.muted{color:var(--mut);font-size:.9rem}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:10px}
+.bars div{flex:1;background:var(--acc);border-radius:6px 6px 0 0;opacity:.85;position:relative}
+.bars span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:.7rem;color:var(--mut)}
+.chat{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{padding:8px 12px;border-radius:12px;max-width:85%}
+.msg.h{background:var(--card2);align-self:flex-start}
+.msg.u{background:var(--acc);color:#111;align-self:flex-end}
+.inrow{display:flex;gap:8px}
+.inrow input{flex:1}
+.cycle{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <b>Healthhosted</b><span class="badge">Prototyp</span>
+  <span class="sp"></span>
+  <select id="profile" aria-label="Profil">
+    <option value="female">Weiblich</option>
+    <option value="male">Männlich</option>
+    <option value="divers">Divers</option>
+  </select>
+  <button id="theme" aria-label="Farbschema">Hell / Dunkel</button>
+</header>
+
+<div class="notice">Testversion im Browser: Alle Werte sind erfunden. Es wird nichts an einen Server geschickt, nur dein Gewichtsverlauf und das Profil bleiben lokal im Browser gespeichert.</div>
+
+<nav id="tabs">
+  <button data-tab="heute">Heute</button>
+  <button data-tab="fitness">Fitness</button>
+  <button data-tab="schlaf">Schlaf</button>
+  <button data-tab="gesundheit">Gesundheit</button>
+</nav>
+
+<main id="app"></main>
+
+<script>
+const GOAL_STEPS = 10000;
+const KEY = 'hh-demo-v1';
+let st = { tab: 'heute', profile: 'female', theme: 'dark', hc: null, syncedAt: null, weights: [], cycleDay: 11, chat: [], train: { on: false, start: 0, sec: 0, kcal: 0 } };
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+st.train = { on: false, start: 0, sec: 0, kcal: 0 };
+st.chat = st.chat && st.chat.length ? st.chat : [{ r: 'h', t: 'Hallo, ich bin Hosty (Prototyp). Lade zuerst die Testwerte, dann frag mich zum Beispiel nach Schritten, Schlaf, Bereitschaft, Zyklus oder Gewicht.' }];
+let timer = null;
+
+function save() {
+  const { hc, syncedAt, weights, cycleDay, profile, theme, chat, tab } = st;
+  try { localStorage.setItem(KEY, JSON.stringify({ hc, syncedAt, weights, cycleDay, profile, theme, chat: chat.slice(-30), tab })); } catch (e) {}
+}
+const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => Math.round(a + Math.random() * (b - a));
+const fmt = n => Number(n).toLocaleString('de-DE');
+
+// Testwerte, wie Health Connect sie liefern würde (erfunden)
+function makeHC(profile) {
+  const base = {
+    female: { steps: 8200, sleep: 452, hrv: 48, rhr: 61, spo2: 97, kcal: 1190, weight: 79.5 },
+    male:   { steps: 7554, sleep: 450, hrv: 32, rhr: 68, spo2: 98, kcal: 1420, weight: 88.1 },
+    divers: { steps: 10230, sleep: 415, hrv: 55, rhr: 58, spo2: 96, kcal: 1305, weight: 72.4 }
+  }[profile];
+  const nights = Array.from({ length: 7 }, () => rnd(base.sleep - 40, base.sleep + 40));
+  return {
+    steps: base.steps + rnd(-600, 600),
+    sleep: nights[6],
+    nights,
+    hrv: base.hrv + rnd(-5, 5),
+    rhr: base.rhr + rnd(-3, 3),
+    spo2: base.spo2 + rnd(-1, 0),
+    kcal: base.kcal + rnd(-80, 80),
+    weight: base.weight
+  };
+}
+function readiness(h) {
+  const s = clamp((h.sleep / 480) * 100);
+  const v = clamp((h.hrv / 60) * 100);
+  const r = clamp(100 - (h.rhr - 50) * 2);
+  return Math.round(0.4 * s + 0.35 * v + 0.25 * r);
+}
+function cyclePhase(d) {
+  if (d <= 5) return 'Menstruation';
+  if (d <= 13) return 'Follikelphase';
+  if (d <= 15) return 'Eisprung';
+  return 'Lutealphase';
+}
+function lastWeight(h) {
+  return st.weights.length ? st.weights[st.weights.length - 1].kg : h.weight;
+}
+
+function ringStyle(pct) {
+  return `background:conic-gradient(var(--acc) ${pct * 3.6}deg,var(--line) 0)`;
+}
+
+function viewHeute(h) {
+  const r = readiness(h);
+  const pct = clamp((h.steps / GOAL_STEPS) * 100);
+  const tip = r >= 70 ? 'Gute Form: Heute passt ein forderndes Training.' : r >= 50 ? 'Mittlere Form: Lieber moderat trainieren.' : 'Niedrige Bereitschaft: Heute eher Erholung.';
+  return `
+    <div class="card">
+      <h2>Guten Tag, Alex</h2>
+      <div class="muted">${st.hc ? 'Stand: ' + st.syncedAt + ' (Testdaten)' : 'Noch keine Daten. Lade die Testwerte oben im Bereich „Gesundheit“ oder hier.'}</div>
+      <div style="display:flex;gap:16px;align-items:center;margin-top:14px;flex-wrap:wrap;justify-content:center">
+        <div class="ring" style="${ringStyle(pct)}"><div><span><b>${fmt(h.steps || 0)}</b><br><span class="muted">Schritte</span></span></div></div>
+        <div style="flex:1;min-width:180px">
+          <div class="tile" style="margin-bottom:8px"><small>Bereitschaft (vereinfacht)</small><strong>${r}</strong></div>
+          <div class="muted">${tip}</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="tile"><small>Schlaf</small><strong>${Math.floor(h.sleep / 60)} h ${h.sleep % 60} min</strong></div>
+      <div class="tile"><small>HRV</small><strong>${h.hrv} ms</strong></div>
+      <div class="tile"><small>Ruhepuls</small><strong>${h.rhr} bpm</strong></div>
+      <div class="tile"><small>Gewicht</small><strong>${lastWeight(h).toFixed(1)} kg</strong></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Hosty fragen</h2>
+      <div class="chat" id="chat">${st.chat.map(m => `<div class="msg ${m.r === 'u' ? 'u' : 'h'}">${esc(m.t)}</div>`).join('')}</div>
+      <div class="inrow"><input id="q" placeholder="z. B. Wie viele Schritte habe ich?" aria-label="Frage an Hosty"><button class="p" data-act="ask">Senden</button></div>
+    </div>`;
+}
+function viewFitness(h) {
+  const t = st.train;
+  const min = Math.floor(t.sec / 60), s = String(t.sec % 60).padStart(2, '0');
+  return `
+    <div class="card">
+      <h2>Training (Stoppuhr)</h2>
+      <div style="font-size:2.4rem;font-weight:800;text-align:center">${min}:${s}</div>
+      <div class="muted" style="text-align:center">geschätzter Verbrauch: ${t.kcal} kcal</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+        <button class="p" data-act="${t.on ? 'stop' : 'start'}">${t.on ? 'Stoppen' : 'Starten'}</button>
+        <button data-act="reset">Zurücksetzen</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="tile"><small>Schritte heute</small><strong>${fmt(h.steps || 0)}</strong></div>
+      <div class="tile"><small>Aktivverbrauch</small><strong>${fmt(h.kcal || 0)} kcal</strong></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Gewicht eintragen</h2>
+      <div class="inrow"><input id="kg" type="number" step="0.1" min="30" max="250" placeholder="kg"><button class="p" data-act="weight">Speichern</button></div>
+      <div class="muted" style="margin-top:8px">${st.weights.length ? 'Verlauf: ' + st.weights.slice(-6).map(w => w.kg.toFixed(1)).join(' → ') + ' kg' : 'Noch kein Eintrag.'}</div>
+    </div>`;
+}
+function viewSchlaf(h) {
+  const max = Math.max(...h.nights, 480);
+  const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  return `
+    <div class="card">
+      <h2>Schlaf letzte 7 Nächte</h2>
+      <div class="bars" style="margin-bottom:24px">
+        ${h.nights.map((m, i) => `<div style="height:${Math.round((m / max) * 100)}%"><span>${days[i]}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><span>Letzte Nacht</span><b>${Math.floor(h.sleep / 60)} h ${h.sleep % 60} min</b></div>
+      <div class="row"><span>Ziel</span><b>8 h</b></div>
+      <div class="row"><span>Durchschnitt</span><b>${Math.round(h.nights.reduce((a, b) => a + b, 0) / h.nights.length)} min</b></div>
+    </div>`;
+}
+function viewGesundheit(h) {
+  const cycle = st.profile === 'female' ? `
+    <div class="card">
+      <h2>Zyklus (privat)</h2>
+      <div class="cycle">
+        <label class="muted">Zyklustag <input id="cday" type="number" min="1" max="28" value="${st.cycleDay}" style="width:80px"></label>
+        <button data-act="cday">Übernehmen</button>
+      </div>
+      <div class="row" style="margin-top:10px"><span>Phase</span><b>${cyclePhase(st.cycleDay)}</b></div>
+      <div class="row"><span>Nächste Periode in</span><b>${29 - st.cycleDay} Tagen</b></div>
+    </div>` : '';
+  return `
+    <div class="card">
+      <h2>Health Connect (Testwerte)</h2>
+      <div class="muted">In der echten App liest Healthhosted diese Werte über Health Connect. Hier sind es erfundene Testwerte.</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="p" data-act="sync">Testwerte laden</button><button data-act="rnd">Neu würfeln</button></div>
+    </div>
+    <div class="card">
+      <div class="row"><span>Sauerstoff (SpO₂)</span><b>${h.spo2} %</b></div>
+      <div class="row"><span>Ruhepuls</span><b>${h.rhr} bpm</b></div>
+      <div class="row"><span>HRV</span><b>${h.hrv} ms</b></div>
+      <div class="row"><span>Verbrannte Kalorien</span><b>${fmt(h.kcal)} kcal</b></div>
+      <div class="row"><span>Gewicht</span><b>${lastWeight(h).toFixed(1)} kg</b></div>
+    </div>
+    ${cycle}`;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function reply(q, h) {
+  q = q.toLowerCase();
+  if (!st.hc) return 'Lade zuerst die Testwerte im Tab „Gesundheit“, dann kann ich dir etwas sagen.';
+  if (/schritt/.test(q)) return `Du hast heute ${fmt(h.steps)} Schritte. Ziel sind ${fmt(GOAL_STEPS)}.`;
+  if (/schlaf/.test(q)) return `Letzte Nacht waren es ${Math.floor(h.sleep / 60)} h ${h.sleep % 60} min.`;
+  if (/bereit|form|erholung/.test(q)) return `Deine Bereitschaft liegt bei ${readiness(h)} (vereinfachte Berechnung).`;
+  if (/gewicht|kilo|kg/.test(q)) return `Dein letzter Gewichtswert ist ${lastWeight(h).toFixed(1)} kg.`;
+  if (/zyklus|periode|phase/.test(q)) return st.profile === 'female' ? `Du bist am Zyklustag ${st.cycleDay}, Phase: ${cyclePhase(st.cycleDay)}.` : 'Zyklus-Tracking ist nur im Profil „Weiblich“ aktiv.';
+  return 'Im Prototyp kenne ich nur ein paar feste Fragen, zum Beispiel nach Schritten, Schlaf, Bereitschaft, Zyklus oder Gewicht.';
+}
+
+function render() {
+  const h = st.hc || makeHC(st.profile);
+  const view = { heute: viewHeute, fitness: viewFitness, schlaf: viewSchlaf, gesundheit: viewGesundheit }[st.tab];
+  document.getElementById('app').innerHTML = view(h);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === st.tab));
+  document.documentElement.dataset.theme = st.theme;
+  document.getElementById('profile').value = st.profile;
+  const c = document.getElementById('chat'); if (c) c.scrollTop = c.scrollHeight;
+  save();
+}
+function nowHHMM() { return new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
+function currentH() { return st.hc || makeHC(st.profile); }
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  st.tab = b.dataset.tab; render();
+});
+document.getElementById('profile').addEventListener('change', e => {
+  st.profile = e.target.value; st.hc = null; st.syncedAt = null; st.chat = st.chat.slice(0, 1); st.tab = st.tab === 'gesundheit' ? 'gesundheit' : st.tab; render();
+});
+document.getElementById('theme').addEventListener('click', () => { st.theme = st.theme === 'dark' ? 'light' : 'dark'; render(); });
+
+document.getElementById('app').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'sync') { st.hc = makeHC(st.profile); st.syncedAt = nowHHMM(); }
+  if (act === 'rnd') { st.hc = makeHC(st.profile); st.syncedAt = nowHHMM(); }
+  if (act === 'ask') {
+    const q = document.getElementById('q').value.trim(); if (!q) return;
+    st.chat.push({ r: 'u', t: q });
+    st.chat.push({ r: 'h', t: reply(q, currentH()) });
+  }
+  if (act === 'weight') {
+    const v = parseFloat(document.getElementById('kg').value);
+    if (!(v >= 30 && v <= 250)) return;
+    st.weights.push({ kg: v, at: Date.now() });
+  }
+  if (act === 'cday') {
+    const v = parseInt(document.getElementById('cday').value, 10);
+    if (v >= 1 && v <= 28) st.cycleDay = v;
+  }
+  if (act === 'start') {
+    st.train.on = true; st.train.start = Date.now() - st.train.sec * 1000;
+    timer = setInterval(() => {
+      st.train.sec = Math.floor((Date.now() - st.train.start) / 1000);
+      st.train.kcal = Math.round(st.train.sec / 60 * 8);
+      if (st.tab === 'fitness') { const t = document.querySelector('#app [style*="font-size:2.4rem"]'); if (t) { const m = Math.floor(st.train.sec / 60), s = String(st.train.sec % 60).padStart(2, '0'); t.textContent = m + ':' + s; } }
+    }, 1000);
+  }
+  if (act === 'stop') { st.train.on = false; clearInterval(timer); }
+  if (act === 'reset') { st.train = { on: false, start: 0, sec: 0, kcal: 0 }; clearInterval(timer); }
+  render();
+});
+document.getElementById('app').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'q') document.querySelector('#app [data-act="ask"]').click();
+});
+
+document.getElementById('profile').value = st.profile;
+render();
+</script>
+</body>
+</html>
