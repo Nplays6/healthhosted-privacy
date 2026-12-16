@@ -92,6 +92,7 @@ h2{font-size:clamp(1.6rem,3.6vw,2.2rem);font-weight:800;line-height:1.2;letter-s
 .shots.row{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 4px 18px;-webkit-overflow-scrolling:touch}
 .fig .phone.sm{width:100%}
 .shots.row>.phone,.shots.row>.phone.sm{flex:0 0 auto;width:min(180px,44vw);scroll-snap-align:start}
+html:not([data-profile="female"]) .female-only{display:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stats>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .stats b{display:block;font-size:1.6rem;font-weight:800;color:var(--acc)}
@@ -146,6 +147,7 @@ footer{padding:28px 0 40px;text-align:center;color:var(--dim);font-size:.85rem;b
   <div class="shots row reveal">
     <div class="phone sm"><img data-shot="today" src="img/shots/dark/female/de/today.png" width="540" height="1200" alt="Healthhosted: Heute-Ansicht" loading="lazy"></div>
     <div class="phone sm"><img data-shot="health" src="img/shots/dark/female/de/health.png" width="540" height="1200" alt="Healthhosted: Gesundheits-Ansicht mit Zyklus" loading="lazy"></div>
+    <div class="phone sm female-only"><img data-shot="cycle" src="img/shots/dark/female/de/cycle.png" width="540" height="1200" alt="Healthhosted: Zyklus-Tracking im Gesundheits-Tab" loading="lazy"></div>
   </div>
   <div class="reveal head" style="margin-top:72px"><img src="img/hosty_workout.png" alt=""><div><span class="eyebrow" data-k="fd0">Im Detail</span><h2 data-k="fd1">So sieht das in der App aus.</h2></div></div>
   <div class="shots row reveal">
