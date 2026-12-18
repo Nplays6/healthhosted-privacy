@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Healthhosted – Klick-Prototyp</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--card2:#20242d;--line:#2c313c;--text:#f2f4f8;--mut:#9aa3b2;--acc:#ff9800}
+[data-theme=light]{--bg:#f5f6f8;--card:#fff;--card2:#eef1f5;--line:#d9dee7;--text:#15181f;--mut:#5b6472;--acc:#e08600}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+h1{font-size:1.2rem;margin:4px 0 2px;text-align:center}
+.sub{color:var(--mut);font-size:.9rem;text-align:center;margin:0 0 14px}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.ctl button{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
+.ctl button.on{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+.phone{position:relative;width:min(300px,84vw);margin:12px auto 0;border-radius:40px;padding:8px;background:var(--card);border:1px solid var(--line)}
+.phone img{display:block;width:100%;height:auto;border-radius:32px}
+.hit{position:absolute;bottom:0;height:10%;width:25%;background:transparent;border:0;padding:0;cursor:pointer}
+.hit:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.hint{color:var(--mut);font-size:.85rem;text-align:center;margin-top:12px}
+.note{color:var(--mut);font-size:.8rem;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<h1>Healthhosted – Klick-Prototyp</h1>
+<p class="sub">Testansicht mit echten Screenshots (Version 10.36.0). Tippe unten im Bild auf die Tabs.</p>
+
+<div class="ctl" role="group" aria-label="Profil">
+  <button data-p="female" class="on">Weiblich</button>
+  <button data-p="male">Männlich</button>
+  <button data-p="divers">Divers</button>
+</div>
+<div class="ctl" role="group" aria-label="Sprache">
+  <button data-l="de" class="on">DE</button>
+  <button data-l="en">EN</button>
+  <button data-l="es">ES</button>
+</div>
+<div class="ctl" role="group" aria-label="Farbschema">
+  <button data-m="dark" class="on">Dunkel</button>
+  <button data-m="light">Hell</button>
+</div>
+<div class="ctl">
+  <button id="cyc">Zyklus anzeigen</button>
+</div>
+
+<div class="phone">
+  <img id="scr" alt="Healthhosted-Ansicht" width="540" height="1200">
+  <button class="hit" style="left:0" data-tab="today" aria-label="Heute"></button>
+  <button class="hit" style="left:25%" data-tab="fitness" aria-label="Fitness"></button>
+  <button class="hit" style="left:50%" data-tab="sleep" aria-label="Schlaf"></button>
+  <button class="hit" style="left:75%" data-tab="health" aria-label="Gesundheit"></button>
+</div>
+
+<p class="hint" id="hint"></p>
+<p class="note">Nur die Ansichten aus den Screenshots. Scrollen und echte Eingaben sind hier nicht möglich.</p>
+
+<script>
+const S = { p: 'female', l: 'de', m: 'dark', tab: 'today', cycle: false };
+const scr = document.getElementById('scr');
+const cycBtn = document.getElementById('cyc');
+const hint = document.getElementById('hint');
+
+function render() {
+  const file = S.cycle && S.p === 'female' ? 'cycle' : S.tab;
+  scr.src = 'img/shots/' + S.m + '/' + S.p + '/' + S.l + '/' + file + '.png';
+  document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === S.p));
+  document.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === S.l));
+  document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === S.m));
+  document.documentElement.dataset.theme = S.m;
+  cycBtn.style.display = S.p === 'female' ? '' : 'none';
+  cycBtn.classList.toggle('on', S.cycle);
+  cycBtn.textContent = S.cycle ? 'Zurück zum Gesundheits-Tab' : 'Zyklus anzeigen';
+  hint.textContent = S.cycle ? 'Zyklus-Karte im Gesundheits-Tab (nur weiblich).' : '';
+  if (S.cycle && S.p !== 'female') { S.cycle = false; }
+}
+
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.p = b.dataset.p; render(); });
+document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { S.l = b.dataset.l; render(); });
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.m = b.dataset.m; render(); });
+document.querySelectorAll('.hit').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.cycle = false; render(); });
+cycBtn.onclick = () => { S.cycle = !S.cycle; if (S.cycle) S.tab = 'health'; render(); };
+
+render();
+</script>
+</body>
+</html>
